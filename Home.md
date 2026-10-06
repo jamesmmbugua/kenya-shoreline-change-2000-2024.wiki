@@ -2,7 +2,9 @@
 
 **Spatiotemporal Shoreline and Sea Level Dynamics along the Kenyan Coast (2000-2024): Patterns of Erosion, Accretion, and Spatial Autocorrelation**
 
-This repository is the analytical backbone of my MSc research at Jomo Kenyatta University of Agriculture and Technology (JKUAT) and of the associated manuscript submitted to *Frontiers in Marine Science* (manuscript ID 1952449). It holds the code, processed data, tables and figures needed to reproduce the shoreline extraction, positional uncertainty, shoreline change, spatial autocorrelation, sea level association and field validation analyses for approximately 400 km of the Kenyan coast.
+This repository contains the data, code, tables, and figures developed as part of MSc research at Jomo Kenyatta University of Agriculture and Technology (JKUAT) and the associated manuscript submitted to Frontiers in Marine Science (Manuscript ID: 1952449).
+
+The repository includes the materials used for shoreline extraction, positional uncertainty assessment, shoreline change analysis, spatial autocorrelation analysis, sea-level association studies, and field validation along approximately 400 km of the Kenyan coastline between 2000 and 2024.
 
 | | |
 |---|---|
