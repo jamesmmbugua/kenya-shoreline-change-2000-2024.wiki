@@ -2,58 +2,62 @@
 
 **Spatiotemporal Shoreline and Sea Level Dynamics along the Kenyan Coast (2000-2024): Patterns of Erosion, Accretion, and Spatial Autocorrelation**
 
-This repository is the analytical backbone of my MSc thesis at Jomo Kenyatta University of Agriculture and Technology (JKUAT) and of the associated journal manuscript submitted to *Frontiers in Marine Science*. It holds the code, processed data, tables and figures needed to reproduce the shoreline change, uncertainty, spatial autocorrelation and sea level attribution analyses for the Kenyan coast.
+This repository is the analytical backbone of my MSc research at Jomo Kenyatta University of Agriculture and Technology (JKUAT) and of the associated manuscript submitted to *Frontiers in Marine Science* (manuscript ID 1952449). It holds the code, processed data, tables and figures needed to reproduce the shoreline extraction, positional uncertainty, shoreline change, spatial autocorrelation, sea level association and field validation analyses for approximately 400 km of the Kenyan coast.
 
 | | |
 |---|---|
-| **Author** | James Mbugua |
-| **Registration number** | `[REGISTRATION NUMBER]` |
-| **Degree programme** | `[MSc PROGRAMME NAME]` |
-| **Department** | Geomatic Engineering and Geospatial Information Systems (GEGIS) |
+| **Student** | James Mbugua |
+| **Registration number** | ENC324-9762/2022 |
+| **Degree** | Master of Science, Department of Geomatic Engineering and Geospatial Information Systems (GEGIS) |
 | **Institution** | Jomo Kenyatta University of Agriculture and Technology (JKUAT), Kenya |
-| **Supervisors** | `[SUPERVISOR 1]`, `[SUPERVISOR 2]` |
-| **Funding and support** | CORDIO East Africa, under the GMES project |
-| **Study period** | 2000-2024 (shorelines); 1995-2025 (sea level record) |
-| **Repository status** | Active; manuscript under revision |
+| **Supervisors** | Dr. Harison K. Kipkulei (JKUAT; Centre for Climate Resilience, University of Augsburg) and George Watene (JKUAT) |
+| **Funding** | Global Monitoring for Environment and Security (GMES) and Africa project, funded by the European Union through the African Union, implemented with CORDIO East Africa |
+| **Study period** | Shorelines 2000-2024 (25 annual epochs); sea level 1995-2025 |
+| **Study extent** | About 400 km (about 75% of Kenya's coastline), Manda Island (Lamu) to Vanga (Kwale) |
+| **Status** | Manuscript revised (October 2026) and in resubmission |
 
-## What this project does
+## Key findings at a glance
 
-The study maps 25 years of shoreline change along the Kenyan coast from the Landsat archive and asks whether sea level variability helps explain where the coast is eroding or accreting. In outline:
+| Finding | Value |
+|---|---|
+| Transects analysed | 12,455 at 30 m spacing (12,452 valid WLR values) |
+| National mean Net Shoreline Movement | +9.45 m (median 1.00 m) |
+| National mean WLR | +0.18 m/yr (median 0.02 m/yr) |
+| Shoreline positional uncertainty per epoch | about 40 to 68 m, mostly tidal |
+| Kilifi zone | Net accretion, mean WLR +0.57 m/yr; 8.36% of transects significantly eroding |
+| Kwale-Mombasa zone | Net accretion, mean WLR +0.51 m/yr; 11.36% significantly eroding |
+| Tana-Manda zone | Net erosion, mean WLR -0.92 m/yr; 36.23% significantly eroding |
+| Spatial autocorrelation | Global Moran's I = 0.866, p = 0.001 (k = 4) |
+| Significant local clusters (LISA) | 12.01% of transects: 6.23% High-High (accretion), 5.57% Low-Low (erosion) |
+| Sea level association | None detected: OLS R² ≤ 0.028, p ≥ 0.26; SLM not significant; GWR adjusted R² < 0 |
+| Field validation (76 matched sites) | 37% categorical agreement, kappa 0.06; WLR clearly ordered by field class (Jonckheere-Terpstra p < 0.001) |
 
-1. **Extract annual shorelines (2000-2024)** from multi-sensor Landsat imagery in Google Earth Engine using the Automated Water Extraction Index (AWEI) and adaptive thresholding.
-2. **Quantify uncertainty** in every shoreline from georeferencing error, pixel resolution and tidal stage (EOT20 tide model validated against the Mombasa tide gauge, combined with SRTM-derived beach slope).
-3. **Measure shoreline change** along shore-normal transects spaced every 30 m using the Digital Shoreline Analysis System (DSAS), reporting Net Shoreline Movement (NSM) and Weighted Linear Regression (WLR) rates with 90% confidence intervals.
-4. **Test spatial structure** in erosion and accretion with Global Moran's I and Local Indicators of Spatial Association (LISA).
-5. **Attribute sea level** from the GLORYS12V1 ocean reanalysis to every transect and test it as a predictor of shoreline change using OLS, spatial lag and geographically weighted regression, with extensive sensitivity checks.
-6. **Validate** remote sensing results against field observations at coastal erosion survey sites.
-
-## Headline finding (under peer review)
-
-Sea level variability shows a weak spatial association with shoreline change at the coastwide (global) scale, but it emerges as a significant driver at site-specific (local) scales. These results are subject to change during peer review.
+**Key message:** national averages hide strong regional contrasts. Shoreline change along the Kenyan coast is strongly clustered, the Tana-Manda zone is eroding while Kilifi and Kwale-Mombasa are accreting overall, and regional sea level (GLORYS12V1) does not explain the spatial pattern at the scales resolved. Local geomorphic and human factors are the more plausible drivers. Full details: [Key Findings and Messages](Key-Findings-and-Messages).
 
 ## Wiki contents
 
 | Page | What you will find |
 |---|---|
-| [Thesis and Project Information](Thesis-and-Project-Information) | Student details, supervision, funding, objectives and research questions |
-| [Study Area](Study-Area) | The Kenyan coast, study zones and coordinate reference system |
-| [Repository Structure](Repository-Structure) | Folder by folder guide to the repository |
-| [Data Sources](Data-Sources) | Every input dataset, its provider and how to obtain it |
-| [Workflow and Code](Workflow-and-Code) | Run order and a guide to each script and notebook |
-| [Methods: Shoreline Extraction](Methods-Shoreline-Extraction) | Google Earth Engine processing |
-| [Methods: Uncertainty](Methods-Uncertainty) | Tidal, positional and DSAS uncertainty |
-| [Methods: Shoreline Change (DSAS)](Methods-Shoreline-Change-DSAS) | Baseline, transects and change statistics |
-| [Methods: Spatial Statistics](Methods-Spatial-Statistics) | Moran's I, LISA, spatial weights and sensitivity |
-| [Methods: Sea Level Attribution and Regression](Methods-Sea-Level-Attribution-and-Regression) | GLORYS12V1, OLS, spatial lag and GWR |
-| [Methods: Site Validation](Methods-Site-Validation) | Field data and agreement assessment |
-| [Outputs, Tables and Figures](Outputs-Tables-and-Figures) | Where every manuscript table and figure comes from |
-| [Reproducing the Analysis](Reproducing-the-Analysis) | Software, environment and step by step reproduction |
-| [Data Not in This Repository](Data-Not-in-This-Repository) | Files excluded by `.gitignore` and how to restore them |
-| [Publications and Citation](Publications-and-Citation) | Manuscript, thesis and how to cite |
+| [Thesis and Project Information](Thesis-and-Project-Information) | Student, supervisors, affiliations, funding, objectives |
+| [Key Findings and Messages](Key-Findings-and-Messages) | Results, key messages and management recommendations |
+| [Study Area](Study-Area) | Extent, zones, climate, tides and coordinate system |
+| [Repository Structure](Repository-Structure) | Folder by folder guide |
+| [Data Sources](Data-Sources) | Every dataset, provider and how to obtain it |
+| [Workflow and Code](Workflow-and-Code) | Run order and guide to each script and notebook |
+| [Methods: Shoreline Extraction](Methods-Shoreline-Extraction) | Landsat processing in Google Earth Engine |
+| [Methods: Uncertainty](Methods-Uncertainty) | EOT20 tides, SRTM slopes and positional uncertainty |
+| [Methods: Shoreline Change (DSAS)](Methods-Shoreline-Change-DSAS) | Baseline, transects, EPR, NSM and WLR |
+| [Methods: Spatial Statistics](Methods-Spatial-Statistics) | Moran's I, LISA and weights sensitivity |
+| [Methods: Sea Level Attribution and Regression](Methods-Sea-Level-Attribution-and-Regression) | GLORYS12V1 predictors, OLS, SLM and GWR |
+| [Methods: Site Validation](Methods-Site-Validation) | July 2025 field survey and agreement tests |
+| [Outputs, Tables and Figures](Outputs-Tables-and-Figures) | Source file for every table and figure |
+| [Reproducing the Analysis](Reproducing-the-Analysis) | Software, environment and run order |
+| [Data Not in This Repository](Data-Not-in-This-Repository) | Excluded files and how to restore them |
+| [Limitations and Future Work](Limitations-and-Future-Work) | Known constraints and next steps |
+| [Publications and Citation](Publications-and-Citation) | Manuscript, thesis, citation and acknowledgements |
 | [Glossary](Glossary) | Acronyms and technical terms |
 | [Project Log](Project-Log) | Milestones and revision history |
 
 ## Contact
 
-James Mbugua, `[EMAIL ADDRESS]`
-GitHub: `https://github.com/[GITHUB USERNAME]/kenya-shoreline-change-2000-2024`
+James Mbugua, jamesmmbugua@gmail.com

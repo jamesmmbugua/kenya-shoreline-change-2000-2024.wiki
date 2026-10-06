@@ -1,58 +1,89 @@
 # Methods: Sea Level Attribution and Regression
 
-Scripts: `06_GLORYS12V1_Predictors_and_Attribution.ipynb`, `07b_Spatial_Structure_and_Predictors.ipynb`, `07c_GLORYS_Cell_Sensitivity.ipynb`
+Scripts: `06_GLORYS12V1_Predictors_and_Attribution.ipynb`, `07a`, `07b`, `07c`. Manuscript Sections 3.2, 3.3 and 4.2.3 to 4.2.5; Supplementary Method S1 Part B; Tables B1 and B2; Figures 8 and S4.
 
-## 1. Sea level data
+## 1. Data (Table B1)
 
-GLORYS12V1 monthly sea surface height above geoid (`zos`), 1/12 degree, 1995-2025, subset to the Kenyan coast (Table B1). Coastal ocean pixels and their monthly series are stored in `Outputs/GLORYS_attribution/ke_GLORYS_coastal_pixels_monthly_1995_2025.csv`.
+| Item | Specification |
+|---|---|
+| Product / dataset | `GLOBAL_MULTIYEAR_PHY_001_030` / `cmems_mod_glo_phy_my_0.083deg_P1M-m` |
+| DOI | 10.48670/moi-00021 |
+| Variable | `zos`, sea surface height above geoid (m) |
+| Period | January 1995 to December 2025, 372 monthly fields |
+| Grid | 1/12° (about 9 km), geographic |
+| Kenya subset | 27 × 32 grid positions; 474 valid ocean cells |
 
-## 2. Predictors
+GLORYS12V1 is an eddy-resolving NEMO reanalysis that assimilates satellite and in situ observations; it is model-based rather than an independent measurement in every cell.
 
-For each coastal cell, sea level predictors are computed from the monthly series, for example mean sea level, linear trend and variability (standard deviation of anomalies). List the final predictors used here:
+## 2. Predictors (per native cell, no interpolation)
+
+Processing continued only if all 372 months were present and in order. Monthly values were averaged to annual means.
 
 | Predictor | Definition | Units |
 |---|---|---|
-| `[PREDICTOR 1]` | | |
-| `[PREDICTOR 2]` | | |
+| Sea level trend | OLS slope of annual mean SSH against year: `SL_Trend = 1000 × beta` | mm/yr |
+| Sea level variability | SD of detrended annual residuals: `SD[SSH(t) - (alpha + beta t)]` | m |
 
-## 3. Attribution to transects
+## 3. Attribution to transects (Table B2)
 
-Each DSAS transect is linked to a GLORYS cell through a reference point. Where a transect midpoint fell on land or outside valid ocean cells, a documented exception rule was applied. QC reports:
+Cell polygons were rebuilt from grid centres (edges halfway between centres) with a `Pixel_ID` of the form `R###_C###`.
 
-- `Master_raw/Sea_Surface_height/GLORYS_DSAS_Reference_Point_QC.html`
-- `Master_raw/Sea_Surface_height/GLORYS_DSAS_Midpoint_Exceptions_QC.html`
-- Figure S4 and Table B2
+| Step | Transects | % |
+|---|---|---|
+| Midpoint within a valid cell | 12,102 | 97.17 |
+| Offshore start point within a valid cell | 208 | 1.67 |
+| Nearest valid cell (provisional) | 145 | 1.16 |
+| **Total** | **12,455** | **100** |
 
-## 4. Correlation
+All 145 nearest-cell cases resolved to cell `R028_C022` (at most 3.759 km from its boundary) and are kept as a flagged sensitivity class. Transects fall in **47 coastal cells**, holding 3 to 555 valid transects each (median 297).
 
-Pearson and Spearman correlations between WLR and each predictor, with influence diagnostics (stage 21a-b).
+QC: 372 months complete; 12,455 records preserved after every join; no missing predictors; 47 × 372 = 17,484 monthly records with no gaps or duplicates.
 
-- `Section_4.2.3_Correlations.csv`, `stage21a_*`, `stage21b_*`
+## 4. Avoiding pseudo-replication
 
-## 5. Ordinary Least Squares (OLS)
+Because predictors are constant within each cell, WLR was aggregated to **one value per cell** (mean and median, with SD and count). Inference uses 47 independent units rather than 12,455 transects sharing the same predictor values. Each predictor summarises 1995-2025, so its relationship with 2000-2024 WLR is a **cross-sectional spatial association**, not a temporal or causal test.
 
-OLS regression of mean WLR on sea level predictors (Figure 8), with diagnostics:
+## 5. Results
 
-| Diagnostic | Output |
-|---|---|
-| Coefficients and fit | `stage22a_ols_coefficients.csv`, `stage22a_ols_model_fit.csv`, `Section_4.2.3_OLS_results.csv` |
-| Heteroskedasticity and normality | `stage22b_heteroskedasticity_normality.csv` |
-| Influence (Cook's distance) | `stage22b_influence_*`, `stage22b_largest_cooks_distance.csv` |
-| Residual spatial autocorrelation | `stage22b_residual_moran.csv`, `Section_4.2.3_OLS_residual_Morans_I.csv` |
-| Leave-one-cell-out stability | `stage22c_*` |
-| Multicollinearity (VIF) | `stage22d_combined_model_vif.csv` |
-| Robust (HC3) standard errors | `stage22d_conventional_vs_hc3.csv`, `stage22d_hc3_slope_summary.csv` |
-| Null assumption and rook sensitivity | `stage22e_*` |
-| Component variance decomposition | `stage22f_*` |
+### Correlation and OLS (four models)
 
-## 6. Spatial lag model
+| Response | Predictor | R² | p |
+|---|---|---|---|
+| Mean WLR | Sea level trend | 0.0014 | 0.805 |
+| Mean WLR | Sea level variability | 0.0283 | 0.259 |
+| Median WLR | Sea level trend | 0.0085 | 0.537 |
+| Median WLR | Sea level variability | 0.0000 | 0.977 |
 
-Where OLS residuals were spatially autocorrelated, a spatial lag model accounted for dependence between neighbouring units. Results: `Section_4.2.4_Spatial_lag_model.csv`.
+All Pearson tests p > 0.25; all Spearman tests p > 0.14. Residual Moran's I (k = 4): trend I = -0.009 (p = 0.404); variability I = -0.062 (p = 0.306); consistent at k = 2 and k = 6. Figure 8.
 
-## 7. Geographically Weighted Regression (GWR)
+### Spatial Lag Model (k = 4)
 
-GWR allows the sea level relationship to vary along the coast, testing whether it is stronger locally than coastwide. Results: `Section_4.2.5_GWR.csv`.
+| Predictor | ρ (p) | β (p) | Pseudo-R² |
+|---|---|---|---|
+| Sea level trend | -0.023 (0.912) | 1.624 (0.803) | 0.002 |
+| Sea level variability | -0.127 (0.563) | -998.820 (0.178) | 0.039 |
 
-## Interpretation (under review)
+Pseudo-R² is not directly comparable with OLS or GWR R².
 
-The coastwide association between sea level variability and shoreline change is weak, but the local models indicate that sea level variability is a significant driver at particular sites. Other drivers discussed in the manuscript (sediment supply, river regulation, mangrove loss, coastal structures, reefs and development) were not statistically tested in this study.
+### Geographically Weighted Regression
+
+Cell centroids, spherical distances, adaptive bisquare kernel, bandwidth by AICc (mgwr): **46 of 47 cells** for both models, close to a global fit.
+
+| Predictor | R² | Adjusted R² | Local coefficients | Sign split |
+|---|---|---|---|---|
+| Sea level trend | 0.053 | -0.026 | -4.56 to +9.52 (median -1.17) | 31 negative, 16 positive |
+| Sea level variability | 0.045 | -0.027 | -671.75 to +492.95 (median -389.21) | 40 negative, 7 positive |
+
+### Interpretation
+
+Neither sea level trend nor interannual variability shows a detectable association with shoreline change at the native support of the predictors (OLS R² ≤ 0.028, p ≥ 0.26; SLM not significant; GWR adjusted R² < 0). This does not exclude sea level effects at finer scales or over longer periods, but at the scales resolved, shoreline change is more plausibly linked to local geomorphic and human factors.
+
+## Output files
+
+`Section_4.2.3_Correlations.csv`, `Section_4.2.3_OLS_results.csv`, `Section_4.2.3_OLS_residual_Morans_I.csv`, `Section_4.2.4_Spatial_lag_model.csv`, `Section_4.2.5_GWR.csv`; cell-level diagnostics `stage21*` (correlation stability) and `stage22*` (OLS coefficients, heteroskedasticity and normality, Cook's distance, leave-one-cell-out, VIF, HC3, null assumptions, component decomposition).
+
+## Limitations
+
+- About 9 km GLORYS cells versus 30 m transects: sub-grid sea level variability cannot be represented.
+- The 1995-2025 predictor window is wider than the 2000-2024 shoreline period.
+- Gridded sea level products carry about 10 cm uncertainty near the coast and tend to underestimate tide-gauge anomalies.

@@ -1,102 +1,90 @@
 # Workflow and Code
 
-Run the scripts in numbered order. Each step reads from `Master_raw/` or an earlier step's `Outputs/` folder and writes to `Outputs/`.
+Run the scripts in numbered order. Each step reads from `Master_raw/` or an earlier step's outputs and writes to `Outputs/`.
 
 ```
-01 GEE shoreline extraction  ---> 01b scene metadata ---> 02 sensor summaries
+01 GEE shoreline extraction ---> 01b scene metadata ---> 02 sensor summaries (RMSE_y)
         |
         v
-03 EOT20 tides  +  04 SRTM slope  --->  05 DSAS uncertainty
-                                              |
-                                              v
-                                   DSAS run (ArcGIS, 30 m transects)
-                                              |
-                                              v
-                              06 GLORYS12V1 attribution to transects
-                                              |
-                                              v
-                    07a QC  --->  07b spatial structure and predictors
-                                         |
-                                         v
-                                07c GLORYS cell sensitivity
-                                              |
-                       08 site validation     09 map figures
+03 EOT20 tidal uncertainty (U_eta)  +  04 SRTM slope
+                         |
+                         v
+        05 DSAS uncertainty (U_tide, DSAS_uncy)
+                         |
+                         v
+        DSAS v6.2.86 (ArcGIS Pro): 12,455 transects at 30 m
+                         |
+                         v
+        06 GLORYS12V1 predictors and attribution (47 cells)
+                         |
+                         v
+        07a QC and aggregation ---> 07b Moran's I, LISA, OLS, SLM, GWR
+                                           |
+                                           v
+                                  07c cell-level sensitivity
+                         |
+          08 site validation        09 map figures
 ```
 
-## 01_GEE_Shoreline_Extraction_2000_2024.js
+## Script names used in the Supplementary Material
 
-- **Platform:** Google Earth Engine Code Editor
-- **Inputs:** Landsat Collection 2 surface reflectance, study area geometry
-- **Main steps:** cloud masking; annual multi-sensor composites; Landsat 7 SLC-off gap filling; AWEI computation; water/land threshold by Otsu with Canny edge sampling and a validated floor; vectorisation of the land-water boundary; removal of inland water bodies and islands below size thresholds
-- **Outputs:** annual shorelines, exported to `Master_raw/Satellite_Coastlines_GEE/Shorelines_2000_2024/`
+| Repository file | Name in Supplementary Material |
+|---|---|
+| `01_GEE_Shoreline_Extraction_2000_2024.js` | `GEE_Shoreline_Extraction_2000_2024.js` |
+| `01b_GEE_Export_Scene_Metadata.js`, `02_Landsat_Scene_Metadata.ipynb` | `export_scene_metadata_full.js`, `Inspect_Scene_Metadata.ipynb` |
+| `03_EOT20_Tidal_Uncertainty.ipynb` | `01_EOT20_Tidal_Uncertainty_extraction.ipynb` |
+| `04_SRTM_Coastal_DEM_and_Slope.ipynb` | `02_SRTM_Slope_Development_and_Transect_Extraction.ipynb` |
+| `05_DSAS_Shoreline_Uncertainty.ipynb` | `DSAS_Uncertainty_Production.ipynb` |
+| `06_GLORYS12V1_Predictors_and_Attribution.ipynb` | `3.2_Analysis_of_predictor_variables GLORYS12V1_Kenya_Data.ipynb` |
+| `07a`, `07b`, `07c` | Data preparation, Section 4.2 and Stage 14 geostatistics notebooks |
+| `08_Site_Validation.ipynb` | `4.2.6_Site_validation.ipynb` |
+
+## 01_GEE_Shoreline_Extraction_2000_2024.js
+- **Inputs:** Landsat C2 L2 (Landsat 5, 7, 8, 9)
+- **Steps:** QA masking; scaling; annual median composites (January to December); conditional SLC-off gap fill; AWEI_nsh; edge-based Otsu threshold with -0.2 lower bound; connected-component and morphological filtering; `reduceToVectors()`
+- **Outputs:** 25 annual shorelines, sensor log, 2015 AWEI QC histograms; Table S1, Figure S1
 - **Details:** [Methods: Shoreline Extraction](Methods-Shoreline-Extraction)
 
-## 01b_GEE_Export_Scene_Metadata.js
-
-- **Platform:** Google Earth Engine
-- **Purpose:** exports the ID, date, time, sensor, cloud cover and geometric accuracy of every scene used
-- **Outputs:** `Master_raw/Satellite_Coastlines_GEE/Sensor log/scene_metadata_full_2000_2024.csv`
-
-## 02_Landsat_Scene_Metadata.ipynb
-
-- **Inputs:** scene metadata CSV, compiled sensor log
-- **Outputs:** `Outputs/Landsat_sensor_summary/` (scenes per year, sensor composition by year, geometric RMSE by year)
-- **Feeds:** Figure S2, Tables S1 and S2, positional uncertainty in step 05
+## 01b_GEE_Export_Scene_Metadata.js and 02_Landsat_Scene_Metadata.ipynb
+- **Outputs:** `scene_metadata_full_2000_2024.csv`; `Outputs/Landsat_sensor_summary/` including `year_geometric_rmse_majority_sensor.csv` (RMSE_y)
+- **Feeds:** Table S2, Figure S2, total uncertainty
 
 ## 03_EOT20_Tidal_Uncertainty.ipynb
-
-- **Inputs:** EOT20 constituents, scene acquisition times, Mombasa tide gauge
-- **Main steps:** predict tide height at each scene time with pyTMD; validate EOT20 against the gauge (harmonic analysis with UTide); summarise annual tidal stage spread
+- **Inputs:** EOT20 (17 constituents), Mombasa gauge, scene timestamps
+- **Steps:** gauge QC; EOT20 validation (84,034 paired hours; block bootstrap CIs); tide at each of 5,331 scene times; annual U_eta
 - **Outputs:** `Outputs/EOT20_PMSL_tide/`, Table A1
-- **Details:** [Methods: Uncertainty](Methods-Uncertainty)
 
 ## 04_SRTM_Coastal_DEM_and_Slope.ipynb
-
-- **Inputs:** SRTM 30 m DEM
-- **Outputs:** coastal DEM and slope rasters in WGS 84 and UTM 37S, overview figures in `Outputs/Elevation_slope/`
-- **Feeds:** conversion of vertical tidal error to horizontal shoreline error
+- **Outputs:** SRTM DEM and slope rasters (WGS 84 and UTM 37S), overview figures; Figure S3
 
 ## 05_DSAS_Shoreline_Uncertainty.ipynb
-
-- **Inputs:** annual shorelines, geometric RMSE (02), tidal stage (03), slope (04)
-- **Main steps:** profile adequacy diagnostic at 90 m; annual error matrix combining georeferencing, pixel and tidal terms; uncertainty field attached to each shoreline for DSAS
+- **Steps:** sample SRTM along transects (15 m steps, ±90 m fit around each crossing); profile QC; U_tide per crossing; median per shoreline feature with same-year fallback; DSAS_uncy = √(RMSE_y² + U_tide²)
 - **Outputs:** `Outputs/DSAS_Uncertainty/`, Table A2
 
 ## DSAS run (external)
-
-- **Software:** USGS DSAS within ArcGIS
-- **Inputs:** `ke_shorelines_2000_2024_DSAS_READY` and `ke_transects_30mtr.gpkg`
-- **Outputs:** transect rates with uncertainty (`Master_raw/Transect_rates/ke_30mtr_transects_dsas_uncy.gpkg`)
+- **Software:** USGS DSAS v6.2.86
+- **Outputs:** `Master_raw/Transect_rates/ke_30mtr_transects_dsas_uncy.gpkg`
 - **Details:** [Methods: Shoreline Change (DSAS)](Methods-Shoreline-Change-DSAS)
 
 ## 06_GLORYS12V1_Predictors_and_Attribution.ipynb
-
-- **Inputs:** GLORYS12V1 `zos` monthly 1995-2025, DSAS transects
-- **Main steps:** extract coastal ocean pixels; compute sea level predictors (for example mean level, trend and variability); assign each transect to a GLORYS cell through reference points, with QC of midpoint exceptions
+- **Steps:** completeness check (372 months); annual means; per-cell OLS trend and detrended SD; cell polygons; hierarchical attribution (midpoint, start point, nearest cell)
 - **Outputs:** `Outputs/GLORYS_attribution/`, Tables B1 and B2, Figure S4
 
 ## 07a_Geostatistics_Data_Preparation_QC.ipynb
-
-- **Purpose:** checks transect completeness, audits placeholder values in original DSAS regression outputs, applies outlier screening, and writes the verified analysis table
+- **Steps:** exclude 3 sentinel records (12,452 valid WLR); flag 2,896 IQR outliers (retained); aggregate WLR per GLORYS cell (mean, median, SD, count)
 - **Outputs:** `Outputs/Geostatistics/Transect_Level/`
 
 ## 07b_Spatial_Structure_and_Predictors.ipynb
-
-- **Purpose:** Global Moran's I with neighbour sensitivity, LISA clusters, correlations, OLS with residual Moran's I, spatial lag model and GWR
+- **Steps:** Global Moran's I (k = 2, 4, 6, 8); LISA; Pearson and Spearman; OLS with residual Moran's I; SLM; GWR
 - **Outputs:** `Outputs/Erosion_Geostats_summary/`, `Outputs/Tables/Text_statistics/`, Figures 6 to 8
 
 ## 07c_GLORYS_Cell_Sensitivity.ipynb
-
-- **Purpose:** repeats the analysis at the level of the 47 GLORYS cells to test robustness (stages 14 to 22: weights, sparse cells, leave-one-cell-out, local Moran FDR, correlation stability, OLS diagnostics, HC3 errors, VIF, null assumptions, component decomposition)
+- **Steps:** Queen and Rook contiguity, component structure, sparse cells, leave-one-cell-out, local Moran with FDR, OLS diagnostics, HC3, VIF
 - **Outputs:** `Outputs/Geostatistics/GLORYS_Cell_Level/`
-- **Details:** [Methods: Spatial Statistics](Methods-Spatial-Statistics) and [Methods: Sea Level Attribution and Regression](Methods-Sea-Level-Attribution-and-Regression)
 
 ## 08_Site_Validation.ipynb
-
-- **Inputs:** field survey sites, DSAS transects
-- **Outputs:** `Outputs/Site_validation/` (report, confusion matrix, recall and precision, bootstrap confidence intervals, sensitivity), Tables S3 to S5
-- **Details:** [Methods: Site Validation](Methods-Site-Validation)
+- **Steps:** match sites to transects within 150 m; confusion matrix; kappa; locality bootstrap; Jonckheere-Terpstra; sensitivity; Kruskal-Wallis; chi-square
+- **Outputs:** `Outputs/Site_validation/`, Tables S3 to S5, Figures 9 and 10
 
 ## 09_Shoreline_Maps_Figures_4_5.ipynb
-
-- **Outputs:** Figure 4 (shorelines, baseline and transects) and Figure 5 (net shoreline movement map and profile)
+- **Outputs:** Figure 4 (shorelines, baseline, transects) and Figure 5 (NSM map and transect-ordered profile)

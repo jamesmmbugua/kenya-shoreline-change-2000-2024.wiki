@@ -5,73 +5,66 @@
 | Field | Details |
 |---|---|
 | Student | James Mbugua |
-| Registration number | `[REGISTRATION NUMBER]` |
-| Programme | `[MSc PROGRAMME NAME]` |
+| Registration number | ENC324-9762/2022 |
+| Degree | Master of Science (MSc) |
+| Programme title | `[MSc PROGRAMME TITLE AS REGISTERED]` |
 | Department | Geomatic Engineering and Geospatial Information Systems (GEGIS) |
-| School / College | `[SCHOOL OR COLLEGE NAME]` |
 | University | Jomo Kenyatta University of Agriculture and Technology (JKUAT), Kenya |
-| Year of admission | `[YEAR]` |
-| Expected submission | `[MONTH YEAR]` |
+| Year of registration | 2022 |
+| Correspondence | jamesmmbugua@gmail.com |
 
-## Supervision
+## Supervisors
 
-| Role | Name | Affiliation |
+| Supervisor | Affiliation | Role in the manuscript (CRediT) |
 |---|---|---|
-| Supervisor 1 | `[NAME]` | `[AFFILIATION]` |
-| Supervisor 2 | `[NAME]` | `[AFFILIATION]` |
+| Dr. Harison K. Kipkulei | Department of Geomatic Engineering and Geospatial Information Systems, JKUAT, Kenya; Centre for Climate Resilience, University of Augsburg, Germany | Funding acquisition, Methodology, Resources, Supervision, Validation, Writing (review and editing) |
+| George Watene | Department of Geomatic Engineering and Geospatial Information Systems, JKUAT, Kenya | Supervision, Validation, Writing (review and editing) |
 
-## Funding and institutional support
+## Author affiliations (manuscript 1952449)
 
-This work was financially supported by **CORDIO East Africa** under the **GMES project**. Grant or award number: `[FUNDING NUMBER]`.
-
-## Thesis title
-
-`[THESIS TITLE AS REGISTERED WITH THE BOARD OF POSTGRADUATE STUDIES]`
-
-## Associated manuscript
-
-| Field | Details |
+| Author | Affiliations |
 |---|---|
-| Title | Spatiotemporal Shoreline and Sea Level Dynamics along the Kenyan Coast (2000-2024): Patterns of Erosion, Accretion, and Spatial Autocorrelation |
-| Journal | Frontiers in Marine Science |
-| Section | Solutions for Ocean and Coastal Systems |
-| Article type | Original Research |
-| Manuscript ID | 1952449 |
-| Authors | James Mbugua, Harison Kiplagat Kipkulei, Watene George, Obed Ogega, Osuka Kennedy Edeye, David Obura |
-| Status | Under revision (revised version prepared October 2026) |
+| James Mbugua | JKUAT, Kenya; General Organization for the Conservation of Coral Reefs and Turtles in the Red Sea, Jeddah, Saudi Arabia; CORDIO East Africa, Mombasa, Kenya |
+| Harison K. Kipkulei | JKUAT, Kenya; Centre for Climate Resilience, University of Augsburg, Germany |
+| George Watene | JKUAT, Kenya |
+| Obed Ogega | Mount Saint Vincent University, Halifax, Canada; Institute for Climate Change and Adaptation, University of Nairobi, Kenya |
+| Kennedy Osuka Edeye | CORDIO East Africa, Mombasa, Kenya; University of Liverpool, United Kingdom |
+| David Obura | CORDIO East Africa, Mombasa, Kenya; Intergovernmental Science-Policy Platform on Biodiversity and Ecosystem Services (IPBES), Bonn, Germany |
+
+## Funding
+
+This work was supported by the **Global Monitoring for Environment and Security (GMES) and Africa** project, funded by the European Union through the African Union, with support from **CORDIO East Africa**. Grant number: `[TO BE PROVIDED]`.
+
+## Research title
+
+**Spatiotemporal Shoreline and Sea Level Dynamics along the Kenyan Coast (2000-2024): Patterns of Erosion, Accretion, and Spatial Autocorrelation**
+
+> If the thesis title registered with the Board of Postgraduate Studies differs from the manuscript title, record it here: `[THESIS TITLE]`.
 
 ## Problem statement
 
-The Kenyan coast supports tourism, fisheries, ports and settlements, yet erosion and accretion along it have not been mapped consistently over long periods or linked quantitatively to sea level variability. Existing studies tend to be site-specific, short term, or lack an explicit treatment of measurement uncertainty and spatial dependence.
+Shoreline management in the Western Indian Ocean (WIO) relies largely on small-scale, site-specific studies with coarse temporal resolution, which can hide fine spatial patterns and year-to-year dynamics. Continental products such as Digital Earth Africa Coastlines provide a useful baseline but do not explicitly account for positional uncertainty and cannot resolve fine-scale variability. Ground-truth sites for validating satellite shorelines are also scarce in East Africa. Coastal policy therefore lacks a spatially explicit, uncertainty-weighted picture of where the Kenyan coast is eroding or accreting and why.
 
-## General objective
+## Objectives
 
-To assess the spatiotemporal patterns of shoreline change along the Kenyan coast between 2000 and 2024 and evaluate the role of sea level variability as a driver.
-
-## Specific objectives
-
-1. To extract annual shorelines for 2000-2024 from multi-sensor Landsat imagery and quantify their positional and tidal uncertainty.
-2. To quantify rates and patterns of erosion and accretion along the coast using DSAS.
-3. To characterise the spatial structure (clustering) of shoreline change using global and local spatial autocorrelation.
-4. To evaluate the relationship between sea level variability and shoreline change at coastwide and local scales.
-5. To validate the remote sensing results against field observations.
-
-> Edit the objectives above so they match the wording approved in your thesis proposal.
+1. To characterise the magnitude and direction of shoreline change along the Kenyan coast over 2000-2024.
+2. To quantify the influence of sea level variability on observed shoreline dynamics.
+3. To examine the spatial structure, autocorrelation and heterogeneity of shoreline change through global and local geostatistical modelling, to identify spatially varying drivers and dependencies.
 
 ## Research questions
 
-1. How much, and where, has the Kenyan shoreline eroded or accreted between 2000 and 2024?
-2. Are erosion and accretion spatially clustered, and where are the hotspots?
-3. Does sea level variability explain the spatial pattern of shoreline change, and does this differ between coastwide and local scales?
-4. How well do satellite-derived change classes agree with field observations?
+1. How much, and where, has the Kenyan shoreline eroded or accreted between 2000 and 2024, once positional uncertainty is accounted for?
+2. Is shoreline change spatially clustered, and where are significant erosion and accretion clusters?
+3. Do regional sea level trend and interannual variability explain the spatial pattern of shoreline change?
+4. How consistent are satellite-derived change classes with present-day field observations?
 
-## Thesis chapters and repository mapping
+## Thesis structure and repository mapping
 
 | Thesis chapter | Repository components |
 |---|---|
 | Chapter 1: Introduction | Not code based |
 | Chapter 2: Literature Review | Not code based |
 | Chapter 3: Materials and Methods | `codes/01` to `codes/09`, `Master_raw/` |
-| Chapter 4: Results and Discussion | `Outputs/Tables`, `Outputs/Figures`, `Outputs/Geostatistics`, `Outputs/Site_validation` |
-| Chapter 5: Conclusions and Recommendations | Synthesised from Chapter 4 outputs |
-| Appendices | `Outputs/Tables/Table_A*`, `Table_B*`, `Table_S*`, `Master_raw/Satellite_Coastlines_GEE/Sensor log` |
+| Chapter 4: Results and Discussion | `Outputs/Tables`, `Outputs/Figures`, `Outputs/Erosion_Geostats_summary`, `Outputs/Geostatistics`, `Outputs/Site_validation` |
+| Chapter 5: Conclusions and Recommendations | [Key Findings and Messages](Key-Findings-and-Messages) |
+| Appendices | `Outputs/Tables/Table_A*`, `Table_B*`, `Table_S*`; GEE script (Appendix A7.4); sensor log |
